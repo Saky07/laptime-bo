@@ -1,16 +1,3 @@
-"""
-Lap-time simulator on REAL track geometry, with a richer, physically meaningful
-set of tunable knobs (the search space the optimizer explores).
-
-A "setting" is a vector of N_PARAMS numbers, each in [0, 1]. See PARAM_NAMES.
-Each knob maps to a real tuning decision and genuinely affects the lap time.
-
-lap_time(settings)        -> accurate, expensive evaluation
-lap_time_cheap(settings)  -> fast, slightly-wrong evaluation
-
-Run directly to sanity-check:  python src/simulator.py
-"""
-
 import numpy as np
 from track import load_track, DEFAULT_TRACK
 
@@ -27,8 +14,17 @@ PARAM_NAMES = [
 ]
 N_PARAMS = len(PARAM_NAMES)
 
-# Load the real track ONCE when this module is imported.
+# The active track. Loaded at import; switchable with set_track().
 _X, _Y, _S, _CURV, _TOTAL = load_track(DEFAULT_TRACK)
+_TRACK_NAME = "Monza"
+
+
+def set_track(csv_path, name=None):
+    """Switch the active track. All lap_time calls afterwards use it."""
+    global _X, _Y, _S, _CURV, _TOTAL, _TRACK_NAME
+    _X, _Y, _S, _CURV, _TOTAL = load_track(csv_path)
+    _TRACK_NAME = name or csv_path
+    return _TRACK_NAME
 
 
 def _simulate(settings, curvature, total, model_braking, mu):
@@ -57,8 +53,9 @@ def _simulate(settings, curvature, total, model_braking, mu):
     v_corner = np.where(eff_curv > 1e-6,
                         np.sqrt(grip * g / np.maximum(eff_curv, 1e-6)),
                         v_top)
-    # entry caution: shave a little speed off corners for safety (0.85..1.0)
-    v_corner *= (0.85 + 0.15 * entry_caution)
+    # entry caution: MORE caution -> shave more speed off corners (safer, slower).
+    # entry_caution=0 -> full commitment (1.0); entry_caution=1 -> cautious (0.85).
+    v_corner *= (1.0 - 0.15 * entry_caution)
     v = np.minimum(v_corner, v_top)
 
     if model_braking:
@@ -74,7 +71,22 @@ def _simulate(settings, curvature, total, model_braking, mu):
                 v[i] = min(v[i], np.sqrt(v[prv] ** 2 + 2 * a_accel * ds))
 
     v = np.maximum(v, 1.0)
-    return float(np.sum(ds / v))
+    lap = float(np.sum(ds / v))
+
+    # ---- Safety: friction-circle spin risk (the downside of aggression) ----
+    # A tyre shares its grip between cornering and braking. Committing a lot of
+    # grip to tight corners (grip_slow) AND braking hard (brake_aggression) with
+    # little safety margin (low entry_caution) overloads the tyre -> a spin,
+    # which costs a big chunk of time. This makes aggression trade off vs risk.
+    lateral = grip_slow             # grip committed in the tightest corners
+    longitudinal = brake_aggression  # braking demand
+    recklessness = 1.0 - entry_caution
+    risk = np.sqrt(lateral ** 2 + longitudinal ** 2) / np.sqrt(2) + 0.15 * recklessness
+    SAFE = 0.9
+    spin_penalty = 80.0 * max(0.0, risk - SAFE)   # graded time penalty for a spin
+    lap += spin_penalty
+
+    return lap
 
 
 def lap_time(settings):

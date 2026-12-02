@@ -1,7 +1,4 @@
 """
-Load a REAL racetrack from a TUM-format CSV and turn it into the one thing the
-lap-time simulator needs: curvature along the track.
-
 CSV format (TUM racetrack-database):
     # x_m, y_m, w_tr_right_m, w_tr_left_m
 The first two columns are the centerline (x, y) in metres.
@@ -27,7 +24,7 @@ def load_track(csv_path):
     total = float(seg_len.sum())
     s = np.concatenate([[0.0], np.cumsum(seg_len)[:-1]])
 
-    # curvature from the centerline, differentiated w.r.t. arc length s
+    # curvature from the centerline, differentiated w.r.t arc length s
     dx = np.gradient(x, s)
     dy = np.gradient(y, s)
     ddx = np.gradient(dx, s)

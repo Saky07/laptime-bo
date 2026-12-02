@@ -24,7 +24,8 @@ def fit_gp(X, y):
     kernel = ConstantKernel(1.0) * RBF(length_scale=0.5,
                                        length_scale_bounds=(0.02, 10.0))
     gp = GaussianProcessRegressor(kernel=kernel, alpha=1e-4,
-                                  normalize_y=True, n_restarts_optimizer=3)
+                                  normalize_y=True, n_restarts_optimizer=3,
+                                  random_state=0)   # fixed for reproducibility
     gp.fit(X, y)
     return gp
 
