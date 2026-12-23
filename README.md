@@ -23,8 +23,23 @@ tracks:
 | Monza | fast, long straights | **23%** |
 | Budapest | twisty, technical | **37%** |
 
+> **Why two different Monza numbers?** The headline plot above reports **~34%**,
+> measured as cost to reach a fixed **100 s** lap (`run_mfbo.py`). The table reports
+> **23%**, measured as cost to reach **within 5% of the best lap found** on each track
+> (`run_multitrack.py`). Both are correct — they just use different "good setup"
+> targets (a fixed absolute lap vs. a relative-to-optimum lap).
+
 Fidelity correlation (cheap vs accurate ranking agreement): **Spearman 0.93** — the
 cheap simulator is a trustworthy scout.
+
+### Matching a brute-force sweep
+
+`run_sweep_comparison.py` quantifies the data efficiency directly. Against a
+4,000-run random sweep (best lap 99.3 s), multi-fidelity BO comes **within 1%** of
+that best using a **median of 4 high-fidelity evaluations** (mean 5.4), reaching the
+1% target in **67% of seeds** — versus **65,536** evaluations for even a coarse grid
+(4 values per parameter). Numbers are reproducible and written to
+`results/sweep_comparison.txt`.
 
 ## How it works
 
@@ -47,13 +62,18 @@ laptime-bo/
 │   ├── simulator.py      # setting -> lap time (2 fidelities + safety)
 │   ├── optimizers.py     # random search + single-fidelity BO
 │   ├── mfbo.py           # multi-fidelity BO (the contribution)
+│   ├── paths.py          # project paths (scripts run from any directory)
 │   ├── check_fidelity.py # cheap vs accurate correlation
 │   ├── run_baselines.py  # BO vs random
 │   ├── run_mfbo.py       # multi-fidelity vs standard BO (headline)
-│   └── run_multitrack.py # generalization across tracks
-├── results/              # generated plots
+│   ├── run_multitrack.py # generalization across tracks
+│   └── run_sweep_comparison.py # data efficiency vs a brute-force sweep
+├── results/              # generated plots + sweep_comparison.txt
 └── requirements.txt
 ```
+
+Scripts resolve their own paths, so they run correctly from the repo root **or**
+from inside `src/`.
 
 ## Setup
 
@@ -71,6 +91,7 @@ python src/check_fidelity.py   # fidelity correlation
 python src/run_baselines.py    # BO vs random
 python src/run_mfbo.py         # headline: multi-fidelity vs standard BO
 python src/run_multitrack.py   # across two tracks
+python src/run_sweep_comparison.py   # data efficiency vs a brute-force sweep
 ```
 
 Results are reproducible (fixed random seeds).
