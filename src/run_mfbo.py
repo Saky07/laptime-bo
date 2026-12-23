@@ -10,9 +10,11 @@ X-axis is ACCUMULATED COST (not number of runs) -- because the whole claim is
 Saves results/mfbo_vs_bo_cost.png.
 """
 
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
+from paths import RESULTS
 from simulator import lap_time
 from optimizers import single_fidelity_bo
 from mfbo import multi_fidelity_bo, COST_ACCURATE
@@ -72,5 +74,5 @@ plt.ylabel("Best accurate lap time so far (s)")
 plt.title(f"Multi-fidelity reaches a good setup for less cost\n(mean ± std over {N_SEEDS} seeds, real Monza, 8 knobs)")
 plt.legend()
 plt.tight_layout()
-plt.savefig("results/mfbo_vs_bo_cost.png", dpi=130)
+plt.savefig(os.path.join(RESULTS, "mfbo_vs_bo_cost.png"), dpi=130)
 print("saved results/mfbo_vs_bo_cost.png")

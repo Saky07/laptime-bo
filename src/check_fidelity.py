@@ -13,10 +13,12 @@ cheap sim to scout. This script measures that agreement two ways:
 It also saves a scatter plot so you can see the relationship.
 """
 
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import pearsonr, spearmanr
 
+from paths import RESULTS
 from simulator import lap_time, lap_time_cheap, random_settings
 
 rng = np.random.default_rng(42)
@@ -54,5 +56,5 @@ plt.ylabel("ACCURATE simulator lap time (s)")
 plt.title(f"Cheap vs accurate fidelity\nPearson={pearson:.2f}  Spearman={spearman:.2f}")
 plt.legend()
 plt.tight_layout()
-plt.savefig("results/fidelity_correlation.png", dpi=130)
+plt.savefig(os.path.join(RESULTS, "fidelity_correlation.png"), dpi=130)
 print("\nsaved results/fidelity_correlation.png")

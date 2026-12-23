@@ -6,9 +6,11 @@ averaged over several seeds. This is the yardstick the multi-fidelity method
 (Step 4) must beat. Saves results/baselines.png.
 """
 
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
+from paths import RESULTS
 from simulator import lap_time            # the accurate (expensive) evaluator
 from optimizers import single_fidelity_bo, random_search
 
@@ -42,5 +44,5 @@ plt.ylabel("Best lap time found so far (s)")
 plt.title(f"Baselines on real Monza, 8 knobs (mean ± std over {N_SEEDS} seeds)")
 plt.legend()
 plt.tight_layout()
-plt.savefig("results/baselines.png", dpi=130)
+plt.savefig(os.path.join(RESULTS, "baselines.png"), dpi=130)
 print("saved results/baselines.png")

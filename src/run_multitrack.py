@@ -11,6 +11,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 import simulator
+from paths import RESULTS, DATA
 from simulator import lap_time
 from optimizers import single_fidelity_bo
 from mfbo import multi_fidelity_bo, COST_ACCURATE
@@ -23,8 +24,8 @@ N_SEEDS = 12
 TARGET_FRACTION = 1.05
 
 TRACKS = [
-    ("Monza",    os.path.join("data", "Monza.csv")),
-    ("Budapest", os.path.join("data", "Budapest.csv")),
+    ("Monza",    os.path.join(DATA, "Monza.csv")),
+    ("Budapest", os.path.join(DATA, "Budapest.csv")),
 ]
 
 
@@ -77,7 +78,7 @@ for ax, (name, path) in zip(axes, TRACKS):
 
 fig.suptitle(f"Multi-fidelity vs single-fidelity BO across real tracks (mean over {N_SEEDS} seeds)")
 fig.tight_layout(rect=[0, 0, 1, 0.96])
-fig.savefig("results/multitrack.png", dpi=130)
+fig.savefig(os.path.join(RESULTS, "multitrack.png"), dpi=130)
 
 print("Cost to reach a good setup (within 5% of best lap time):")
 for name, bo_c, mf_c, saving in summary:
